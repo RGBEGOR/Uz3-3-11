@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Наука в Узбекистане (1991–2017)</title>
+  <link rel="shortcut icon" href="img/ico.png" type="images/png">
+  <style>
+    :root{
+      --bg:#0f1b2b;
+      --card:#13243a;
+      --text:#eaf0f8;
+      --muted:#b7c3d6;
+      --gold:#d4af37;
+      --shadow:0 8px 22px rgba(0,0,0,.35);
+      --line: rgba(212,175,55,.35);
+    }
+    *{box-sizing:border-box}
+    body{
+      font-family:"Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      margin:0; padding:0;
+      background:url('./img/BG.png') no-repeat center/cover fixed;
+      background-color:var(--bg);
+      color:var(--text);
+    }
+    header{
+      background-color:var(--bg);
+      color:#fff;
+      padding:20px; text-align:center; margin-bottom:20px;
+      border-bottom:1px solid var(--line);
+    }
+    header img{ width:65px; margin-right:10px; vertical-align:middle; }
+    header h1{ display:inline-block; font-size:24px; margin:0; }
+
+    .container{
+      padding:20px; max-width:900px; margin:0 auto;
+      background:var(--card); border-radius:10px; box-shadow:var(--shadow);
+      animation:slideIn 1s ease-in-out;
+      border:1px solid rgba(255,255,255,.06);
+      backdrop-filter: blur(6px);
+    }
+    p{ font-size:18px; color:var(--text); }
+    h2{ color:#fff; margin-top:20px; font-size:25px; position:relative; }
+    h2::after{
+      content:""; display:block; height:3px; width:84px; margin-top:8px;
+      background:linear-gradient(90deg, transparent, var(--gold), transparent);
+      border-radius:999px;
+    }
+
+    .image-container{ text-align:center; margin:20px 0; }
+    .image-container img{
+      max-width:100%; height:auto; border-radius:10px;
+      transition:transform .3s ease, box-shadow .3s ease;
+      box-shadow:0 6px 16px rgba(0,0,0,.35);
+      border:1px solid rgba(255,255,255,.08);
+    }
+    .image-container img:hover{ transform:scale(1.04); box-shadow:0 14px 28px rgba(0,0,0,.45); }
+    .caption{ margin-top:10px; font-size:14px; color:var(--muted); }
+
+    .fade-in{ animation:fadeIn 2s ease-in-out; }
+    @keyframes fadeIn{ from{opacity:0} to{opacity:1} }
+    @keyframes slideIn{ from{ transform:translateY(50px); opacity:0 } to{ transform:translateY(0); opacity:1 } }
+
+    /* ===== Выделение целого предложения (hover-подсказка) ===== */
+    .mark{
+      position:relative;
+      display:inline;
+      padding:0 .2em;
+      border-radius:8px;
+      cursor:help;
+      background:rgba(212,175,55,.08);
+      box-shadow: inset 0 0 0 1px rgba(212,175,55,.22);
+      transition:filter .15s ease, background .15s ease, box-shadow .15s ease;
+    }
+    .mark:hover{
+      filter:brightness(1.08);
+      background:rgba(212,175,55,.12);
+      box-shadow: inset 0 0 0 1px rgba(212,175,55,.35);
+    }
+
+    /* Popover */
+    .term-popover{
+      position:fixed;
+      z-index:9999;
+      width:min(380px, calc(100vw - 28px));
+      background:rgba(10,18,30,.92);
+      border:1px solid rgba(212,175,55,.45);
+      box-shadow:0 18px 50px rgba(0,0,0,.55);
+      border-radius:12px;
+      padding:12px 12px 10px;
+      backdrop-filter: blur(10px);
+      display:none;
+      transform: translateY(6px);
+      opacity:0;
+      transition:opacity .14s ease, transform .14s ease;
+    }
+    .term-popover.show{
+      display:block;
+      opacity:1;
+      transform: translateY(0);
+    }
+    .term-popover .t-title{
+      font-weight:800;
+      color:#fff;
+      font-size:15px;
+      margin:0 0 6px 0;
+      letter-spacing:.2px;
+      display:flex;
+      align-items:center;
+      gap:8px;
+    }
+    .term-popover .t-badge{
+      font-size:12px;
+      color:var(--gold);
+      border:1px solid rgba(212,175,55,.35);
+      padding:2px 8px;
+      border-radius:999px;
+      background:rgba(212,175,55,.08);
+      white-space:nowrap;
+    }
+    .term-popover .t-desc{
+      margin:0;
+      font-size:14px;
+      line-height:1.35;
+      color:rgba(234,240,248,.92);
+    }
+    .term-popover .t-hint{
+      margin-top:8px;
+      font-size:12px;
+      color:rgba(183,195,214,.9);
+      border-top:1px solid rgba(255,255,255,.08);
+      padding-top:8px;
+    }
+
+    /* ===== Мини-таймлайн ===== */
+    .mini-timeline{
+      margin-top:16px;
+      border:1px solid rgba(255,255,255,.08);
+      border-radius:12px;
+      padding:14px;
+      background:rgba(15,27,43,.35);
+      box-shadow:0 10px 26px rgba(0,0,0,.25);
+    }
+    .mini-timeline .tl-row{
+      display:grid;
+      grid-template-columns: 100px 14px 1fr;
+      gap:12px;
+      align-items:start;
+      padding:8px 0;
+    }
+    .mini-timeline .tl-row + .tl-row{
+      border-top:1px solid rgba(255,255,255,.06);
+    }
+    .mini-timeline .tl-year{
+      font-weight:800;
+      color:#fff;
+      font-size:14px;
+      letter-spacing:.3px;
+      opacity:.95;
+    }
+    .mini-timeline .tl-dot{
+      width:10px; height:10px;
+      border-radius:999px;
+      margin-top:3px;
+      background:var(--gold);
+      box-shadow:0 0 0 4px rgba(212,175,55,.14);
+      position:relative;
+    }
+    .mini-timeline .tl-dot::after{
+      content:"";
+      position:absolute;
+      left:50%;
+      top:12px;
+      transform:translateX(-50%);
+      width:2px;
+      height:calc(100% + 12px);
+      background:linear-gradient(to bottom, rgba(212,175,55,.55), rgba(212,175,55,0));
+      opacity:.7;
+    }
+    .mini-timeline .tl-row:last-child .tl-dot::after{ display:none; }
+    .mini-timeline .tl-text{
+      color:rgba(234,240,248,.92);
+      font-size:14px;
+      line-height:1.35;
+    }
+    .mini-timeline .tl-text strong{ color:#fff; }
+    .mini-timeline .tl-note{
+      margin-top:10px;
+      font-size:12px;
+      color:rgba(183,195,214,.9);
+      border-top:1px solid rgba(255,255,255,.08);
+      padding-top:10px;
+    }
+
+    /* ===== Таблица ===== */
+    .table-wrap{
+      margin-top:14px;
+      border:1px solid rgba(255,255,255,.08);
+      border-radius:12px;
+      overflow:hidden;
+      background:rgba(15,27,43,.28);
+      box-shadow:0 10px 26px rgba(0,0,0,.22);
+    }
+    table{
+      width:100%;
+      border-collapse:collapse;
+      font-size:14px;
+    }
+    thead th{
+      text-align:left;
+      padding:12px 12px;
+      background:rgba(212,175,55,.10);
+      border-bottom:1px solid rgba(255,255,255,.08);
+      color:#fff;
+      font-weight:800;
+    }
+    tbody td{
+      padding:10px 12px;
+      border-bottom:1px solid rgba(255,255,255,.06);
+      color:rgba(234,240,248,.92);
+      vertical-align:top;
+    }
+    tbody tr:last-child td{ border-bottom:none; }
+    .td-muted{ color:rgba(183,195,214,.95); }
+
+    /* ===== Термины ===== */
+    .terms{
+      margin-top:14px;
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:12px;
+    }
+    .term-card{
+      border:1px solid rgba(255,255,255,.08);
+      border-radius:12px;
+      padding:12px;
+      background:rgba(15,27,43,.28);
+      box-shadow:0 10px 26px rgba(0,0,0,.20);
+    }
+    .term-card h3{
+      margin:0 0 6px 0;
+      font-size:15px;
+      color:#fff;
+    }
+    .term-card p{
+      margin:0;
+      font-size:14px;
+      color:rgba(234,240,248,.92);
+      line-height:1.35;
+    }
+
+    footer{
+      position:relative;
+      padding:14px 14px;
+      background-color:var(--bg);
+      color:#fff;
+      margin-top:20px;
+      border-top:1px solid var(--line);
+    }
+    .footer-inner{
+      max-width:900px;
+      margin:0 auto;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap:12px;
+    }
+    .footer-text{
+      text-align:center;
+      font-size:14px;
+      color:rgba(234,240,248,.92);
+    }
+
+    @media (max-width: 740px){
+      p{ font-size:17px; }
+      .mini-timeline .tl-row{ grid-template-columns: 92px 14px 1fr; }
+      .terms{ grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <img src="./img/LOGO.png" alt="Логотип" title="Логотип">
+    <h1>6.1. Наука в Узбекистане</h1>
+  </header>
+
+  <div class="container">
+
+    <section>
+      <h2>Наука в первые годы независимости</h2>
+      <p>
+        Новые исторические условия потребовали
+        <span class="mark" data-title="Почему это важно" data-desc="В независимом Узбекистане наука стала ключом к решению научно-технических задач и развитию республики.">
+          коренного реформирования сферы науки
+        </span>
+        — без этого невозможно было двигаться вперёд (а «двигаться назад» — вообще-то уже занято историей).
+      </p>
+
+      <p>
+        В марте 1992 года Указом Президента Республики Узбекистан был создан полномочный орган по подготовке научных кадров —
+        <span class="mark" data-title="1992" data-desc="Высшая аттестационная комиссия (ВАК) — орган, организующий подготовку и аттестацию научных кадров.">
+          Высшая аттестационная комиссия (ВАК).
+        </span>
+      </p>
+
+      <p>
+        В июле 1992 года был принят Указ «О государственной поддержке науки и развитии инновационной деятельности»:
+        он открыл возможность
+        <span class="mark" data-title="Гос. поддержка науки" data-desc="Указ 1992 года позволил научным кадрам проходить стажировки за рубежом и усилил продвижение научных разработок.">
+          стажировок за рубежом
+        </span>
+        и продвижения научных разработок на рынки.
+      </p>
+
+      <div class="image-container fade-in">
+        <img src="./img/K1.png" alt="Наука в первые годы независимости" title="Наука в первые годы независимости">
+        <div class="caption">Начало реформ: ВАК (1992), поддержка науки и инноваций, международные стажировки</div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Инновации и научная инфраструктура</h2>
+      <p>
+        В составе Академии наук был создан Республиканский инновационно-коммерческий выставочный центр научных разработок —
+        для рекламы и реализации разработок на внутреннем и внешнем рынках.
+        <span class="mark" data-title="Термин" data-desc="Инновация — внедрённое новшество/технология, дающая качественный рост эффективности и востребованная рынком.">
+          (что такое инновация?)
+        </span>
+      </p>
+
+      <p>
+        В 1997 году в Хорезме была возрождена
+        <span class="mark" data-title="1997" data-desc="Академия Мамуна возрождена в Хорезме как региональное отделение Академии наук Узбекистана.">
+          Академия Мамуна
+        </span>
+        как региональное отделение Академии наук.
+      </p>
+
+      <p>
+        В 2000 году фонд рукописей Института востоковедения Академии наук Республики Узбекистан
+        был включён в список культурного наследия ЮНЕСКО как одна из богатейших сокровищниц древних рукописей.
+      </p>
+
+      <div class="image-container fade-in">
+        <img src="./img/K2.png" alt="Инфраструктура науки и наследие" title="Инфраструктура науки и наследие">
+        <div class="caption">Наследие: Академия Мамуна (1997), рукописи и признание ЮНЕСКО (2000)</div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Координация науки и ярмарки инноваций</h2>
+      <p>
+        В августе 2006 года принято постановление Президента «О мерах по совершенствованию координации и управления развитием науки и технологий»:
+        при Кабинете Министров организован Комитет по координации развития науки и технологий (сейчас — агентство).
+      </p>
+      <p>
+        Его задачи включали: разработку приоритетных направлений науки и технологий,
+        интеграцию академических учреждений и вузов,
+        поддержку международного сотрудничества.
+        <span class="mark" data-title="Термин" data-desc="Интеграция — объединение ранее разрозненных частей; процесс сближения и взаимосвязи наук и организаций.">
+          (это и есть интеграция)
+        </span>
+      </p>
+
+      <p>
+        С 2008 года в Ташкенте регулярно проводится республиканская ярмарка инновационных идей, технологий и проектов.
+        В период 2008–2015 годов на I–VIII ярмарках было представлено более 4000 разработок;
+        заключено свыше 3000 договоров более чем на 113 млрд сумов.
+        <span class="mark" data-title="Смысл цифр" data-desc="Ярмарки стали механизмом внедрения разработок в практику: проекты → договоры → финансирование и применение.">
+          Это про «наука → практика».
+        </span>
+      </p>
+
+      <div class="image-container fade-in">
+        <img src="./img/K3.png" alt="Ярмарки инноваций и координация" title="Ярмарки инноваций и координация">
+        <div class="caption">Координация и внедрение: комитет/агентство (2006), ярмарки инноваций (с 2008)</div>
+      </div>
+
+      <div class="table-wrap" aria-label="Механизмы поддержки науки и инноваций">
+        <table>
+          <thead>
+            <tr>
+              <th>Механизм</th>
+              <th>Дата</th>
+              <th>Роль</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>ВАК</td>
+              <td class="td-muted">март 1992</td>
+              <td>Подготовка и аттестация научных кадров</td>
+            </tr>
+            <tr>
+              <td>Гос. поддержка науки и инноваций</td>
+              <td class="td-muted">июль 1992</td>
+              <td>Стажировки за рубежом, развитие инновационной деятельности</td>
+            </tr>
+            <tr>
+              <td>Координация науки и технологий</td>
+              <td class="td-muted">август 2006</td>
+              <td>Приоритеты, интеграция науки и вузов, международное сотрудничество</td>
+            </tr>
+            <tr>
+              <td>Ярмарки инноваций</td>
+              <td class="td-muted">с 2008</td>
+              <td>Площадки для внедрения проектов (разработки → договоры)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2>Научные направления и успехи</h2>
+      <p>
+        Узбекские учёные добились успехов в разных сферах: развитие инновационной экономики,
+        энерго- и ресурсосбережение, ИКТ, химические, биологические и нанотехнологии,
+        сельское хозяйство, экология, медицина, фармакология, геология, геофизика, сейсмология и др.
+      </p>
+
+      <p>
+        Особенно заметны достижения в археологии:
+        с 2002 года издаётся ежегодник «Археологические исследования в Узбекистане»,
+        а с 2010 года — журнал «Археология Узбекистана».
+        Археологические исследования помогли уточнить возраст древних городов, юбилеи которых широко отмечались.
+      </p>
+
+      <p>
+        Международное сотрудничество отражает и издание в Лондоне 10-томного справочника
+        «Органические соединения» на английском языке.
+        В первые годы независимости экспорт научной продукции Академии наук увеличился в 8,2 раза.
+      </p>
+
+      <div class="image-container fade-in">
+        <img src="./img/K4.png" alt="Научные направления и достижения" title="Научные направления и достижения">
+        <div class="caption">Достижения: ИКТ, ресурсы, медицина, археология, международные проекты и рост экспорта</div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Интеграция науки и образования</h2>
+      <p>
+        До 2012 года интеграция науки и образования развивалась через научно-учебные центры в системе Академии наук.
+        В 2011 году в Физико-техническом институте начал работу центр «Возобновляемые источники энергии»,
+        а в 2012 году в Институте иммунологии — инновационный центр «Биомедицина».
+        <span class="mark" data-title="Термин" data-desc="Иммунология — медико-биологическая наука о реакциях организма на чужеродные структуры (антигены) и методах их изучения/лечения.">
+          (что изучает иммунология?)
+        </span>
+      </p>
+
+      <p>
+        В 2012 году для развития науки в системе высшего образования были восстановлены 5 НИИ Академии наук,
+        а также 4 региональных научных центра (в дальнейшем преобразованные по специализации).
+        В 2014 году при вузах организовали 2 института и 1 отделение как научно-исследовательские центры.
+      </p>
+
+      <div class="image-container fade-in">
+        <img src="./img/K5.png" alt="Интеграция науки и образования" title="Интеграция науки и образования">
+        <div class="caption">Интеграция: научно-учебные центры, восстановление НИИ, усиление роли вузов</div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Подготовка кадров и реформы 2016–2017</h2>
+      <p>
+        Согласно Указу 2012 года «О дальнейшем совершенствовании системы подготовки и аттестации научных и научно-педагогических кадров высшей квалификации»,
+        с 1 января 2013 года внедрили одноэтапную послевузовскую систему (защита диссертации и степень доктора наук).
+      </p>
+
+      <p>
+        Однако из-за неполного соответствия международным стандартам и снижения научного потенциала
+        с февраля 2017 года по инициативе Ш. М. Мирзиёева осуществлён переход на двухэтапную систему:
+        доктор философии (PhD) и доктор наук.
+        <span class="mark" data-title="Смысл реформы" data-desc="Цель — приблизить подготовку научных кадров к международным стандартам: PhD → Doctor of Science.">
+          Международная «совместимость» науки — это не модно, это нужно.
+        </span>
+      </p>
+
+      <p>
+        30 декабря 2016 года Президент Ш. М. Мирзиёев встретился с ведущими представителями науки.
+        17 февраля 2017 года были приняты документы о совершенствовании и стимулировании деятельности Академии наук:
+        в её состав вернули 9 научно-исследовательских учреждений, реорганизовали ряд организаций,
+        создали новые отделы и возобновили Общественный совет по новейшей истории Узбекистана.
+      </p>
+
+      <p>
+        В 2017 году создано Министерство инновационного развития Республики Узбекистан:
+        его задачи — инициирование, координирование и стимулирование внедрения инноваций и передовых технологий
+        в государственное и общественное строительство, экономику, социальную сферу и экологию.
+      </p>
+
+      <p>
+        В декабре 2017 года после 22-летнего перерыва были утверждены 32 новых действительных члена Академии наук.
+        К 2017 году в академии оставалось 63 действительных члена.
+      </p>
+
+      <div class="table-wrap" aria-label="Кадровые и институциональные изменения">
+        <table>
+          <thead>
+            <tr>
+              <th>Сфера</th>
+              <th>Решение</th>
+              <th>Когда</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Послевузовская система</td>
+              <td class="td-muted">Одноэтапная модель (доктор наук)</td>
+              <td>с 01.01.2013</td>
+            </tr>
+            <tr>
+              <td>Переход к международной модели</td>
+              <td class="td-muted">Двухэтапная система: PhD + доктор наук</td>
+              <td>с февр. 2017</td>
+            </tr>
+            <tr>
+              <td>Академия наук</td>
+              <td class="td-muted">Возврат 9 учреждений, реорганизация, новые отделы</td>
+              <td>17.02.2017</td>
+            </tr>
+            <tr>
+              <td>Инновации</td>
+              <td class="td-muted">Создано Министерство инновационного развития</td>
+              <td>2017</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>
+        По данным текста: зарегистрировано около 400 учреждений, занимающихся исследованиями;
+        в научной сфере — 36 тыс. специалистов (более 2 тыс. докторов наук и более 9 тыс. кандидатов наук).
+      </p>
+    </section>
+
+    <section>
+      <h2>Пояснение терминов</h2>
+      <div class="terms" aria-label="Термины по теме">
+        <div class="term-card">
+          <h3>Инновация</h3>
+          <p>Внедрённое новшество/технология, обеспечивающее качественный рост эффективности процессов или продукции и востребованное рынком.</p>
+        </div>
+        <div class="term-card">
+          <h3>Иммунология</h3>
+          <p>Медико-биологическая наука, изучающая реакции организма на чужеродные структуры (антигены) и разрабатывающая методы исследования и лечения.</p>
+        </div>
+        <div class="term-card">
+          <h3>Интеграция</h3>
+          <p>Объединение ранее разрозненных частей; процесс сближения и взаимосвязи наук, организаций и сфер деятельности.</p>
+        </div>
+        <div class="term-card">
+          <h3>ВАК</h3>
+          <p>Высшая аттестационная комиссия — орган, обеспечивающий организацию подготовки и аттестации научных кадров.</p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Таймлайн</h2>
+
+      <div class="mini-timeline" aria-label="Мини-таймлайн: Наука в Узбекистане (1992–2017)">
+        <div class="tl-row">
+          <div class="tl-year">март 1992</div>
+          <div class="tl-dot" aria-hidden="true"></div>
+          <div class="tl-text"><strong>ВАК:</strong> создан орган по организации подготовки научных кадров.</div>
+        </div>
+        <div class="tl-row">
+          <div class="tl-year">июль 1992</div>
+          <div class="tl-dot" aria-hidden="true"></div>
+          <div class="tl-text"><strong>Поддержка науки:</strong> гос. меры, включая возможность стажировок за рубежом и развитие инноваций.</div>
+        </div>
+        <div class="tl-row">
+          <div class="tl-year">1997</div>
+          <div class="tl-dot" aria-hidden="true"></div>
+          <div class="tl-text"><strong>Академия Мамуна:</strong> возрождена в Хорезме как региональное отделение АН.</div>
+        </div>
+        <div class="tl-row">
+          <div class="tl-year">2000</div>
+          <div class="tl-dot" aria-hidden="true"></div>
+          <div class="tl-text"><strong>ЮНЕСКО:</strong> фонд рукописей Института востоковедения включён в список культурного наследия.</div>
+        </div>
+        <div class="tl-row">
+          <div class="tl-year">авг. 2006</div>
+          <div class="tl-dot" aria-hidden="true"></div>
+          <div class="tl-text"><strong>Координация:</strong> создан Комитет по координации развития науки и технологий при Кабмине.</div>
+        </div>
+        <div class="tl-row">
+          <div class="tl-year">с 2008</div>
+          <div class="tl-dot" aria-hidden="true"></div>
+          <div class="tl-text"><strong>Ярмарки инноваций:</strong> регулярные выставки идей и проектов в Ташкенте.</div>
+        </div>
+        <div class="tl-row">
+          <div class="tl-year">2011–2012</div>
+          <div class="tl-dot" aria-hidden="true"></div>
+          <div class="tl-text"><strong>Наука + образование:</strong> запуск научно-учебных центров («ВИЭ», «Биомедицина»), восстановление НИИ и региональных центров.</div>
+        </div>
+        <div class="tl-row">
+          <div class="tl-year">01.01.2013</div>
+          <div class="tl-dot" aria-hidden="true"></div>
+          <div class="tl-text"><strong>Одна ступень:</strong> введена одноэтапная послевузовская система (доктор наук).</div>
+        </div>
+        <div class="tl-row">
+          <div class="tl-year">30.12.2016</div>
+          <div class="tl-dot" aria-hidden="true"></div>
+          <div class="tl-text"><strong>Поворот к реформам:</strong> встреча Президента с ведущими учёными, усиление внимания к развитию науки.</div>
+        </div>
+        <div class="tl-row">
+          <div class="tl-year">17.02.2017</div>
+          <div class="tl-dot" aria-hidden="true"></div>
+          <div class="tl-text"><strong>Перестройка АН:</strong> меры по стимулированию и совершенствованию деятельности Академии наук; возврат учреждений.</div>
+        </div>
+        <div class="tl-row">
+          <div class="tl-year">февр. 2017</div>
+          <div class="tl-dot" aria-hidden="true"></div>
+          <div class="tl-text"><strong>Две ступени:</strong> переход к системе PhD + доктор наук.</div>
+        </div>
+        <div class="tl-row">
+          <div class="tl-year">2017</div>
+          <div class="tl-dot" aria-hidden="true"></div>
+          <div class="tl-text"><strong>Мин. инноваций:</strong> создано Министерство инновационного развития.</div>
+        </div>
+        <div class="tl-row">
+          <div class="tl-year">29.12.2017</div>
+          <div class="tl-dot" aria-hidden="true"></div>
+          <div class="tl-text"><strong>Новые академики:</strong> утверждены 32 новых действительных члена Академии наук после 22-летнего перерыва.</div>
+        </div>
+
+        <div class="tl-note">
+          Подсказка: если запомнишь даты 1992, 2006, 2008, 2013, 2017 — половина теста уже «сдалась сама». Почти.
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- Popover -->
+  <div class="term-popover" id="termPopover" role="dialog" aria-hidden="true">
+    <div class="t-title">
+      <span id="tpTitle">Важно</span>
+      <span class="t-badge" id="tpBadge">Ключевой факт</span>
+    </div>
+    <p class="t-desc" id="tpDesc"></p>
+    <div class="t-hint" id="tpHint">Наведи на выделенное предложение — появится подсказка. На телефоне: тап.</div>
+  </div>
+
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-text">
+        &copy; 2026 Leader IT - Наука в Узбекистане
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function(){
+      const pop = document.getElementById('termPopover');
+      const tpTitle = document.getElementById('tpTitle');
+      const tpDesc  = document.getElementById('tpDesc');
+      const tpBadge = document.getElementById('tpBadge');
+
+      const DEFAULT_DESC = "Это ключевой факт: запомните формулировку и (если есть) дату — они часто используются в проверочных работах.";
+
+      let hideTimer = null;
+      let lockedByTap = false;
+
+      function clamp(v, min, max){ return Math.max(min, Math.min(max, v)); }
+
+      function placePopoverNear(el){
+        const r = el.getBoundingClientRect();
+        const pad = 10;
+        const desiredX = r.left + Math.min(r.width, 120) + 10;
+        const desiredY = r.top + r.height + 10;
+        pop.style.left = clamp(desiredX, pad, window.innerWidth - pop.offsetWidth - pad) + 'px';
+        pop.style.top  = clamp(desiredY, pad, window.innerHeight - pop.offsetHeight - pad) + 'px';
+      }
+
+      function showFor(el){
+        if (!el) return;
+        tpTitle.textContent = el.getAttribute('data-title') || "Важно";
+        tpBadge.textContent = "Ключевой факт";
+        tpDesc.textContent  = el.getAttribute('data-desc') || DEFAULT_DESC;
+        pop.style.display = 'block';
+        placePopoverNear(el);
+        pop.classList.add('show');
+        pop.setAttribute('aria-hidden', 'false');
+      }
+
+      function hide(){
+        pop.classList.remove('show');
+        pop.setAttribute('aria-hidden', 'true');
+        setTimeout(() => {
+          if (!pop.classList.contains('show')) pop.style.display = 'none';
+        }, 140);
+      }
+
+      function scheduleHide(){
+        clearTimeout(hideTimer);
+        hideTimer = setTimeout(() => {
+          if (!lockedByTap) hide();
+        }, 120);
+      }
+
+      document.querySelectorAll('.mark').forEach(el => {
+        el.addEventListener('mouseenter', () => {
+          lockedByTap = false;
+          clearTimeout(hideTimer);
+          showFor(el);
+        });
+        el.addEventListener('mouseleave', () => scheduleHide());
+      });
+
+      pop.addEventListener('mouseenter', () => clearTimeout(hideTimer));
+      pop.addEventListener('mouseleave', () => scheduleHide());
+
+      document.addEventListener('touchstart', (e) => {
+        const t = e.target.closest && e.target.closest('.mark');
+        if (t){
+          if (pop.classList.contains('show')) {
+            lockedByTap = false;
+            hide();
+          } else {
+            lockedByTap = true;
+            showFor(t);
+          }
+        } else {
+          lockedByTap = false;
+          hide();
+        }
+      }, {passive:true});
+
+      window.addEventListener('scroll', () => { lockedByTap = false; hide(); }, {passive:true});
+      window.addEventListener('resize', () => { lockedByTap = false; hide(); });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape'){ lockedByTap = false; hide(); }
+      });
+    })();
+  </script>
+</body>
+</html>
